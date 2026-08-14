@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Automação e Agentes de IA para Iniciantes — Pedro Sales</title>
+<style>
+:root{
+  --ink:#171326; --ink2:#241f3a; --ink3:#322a4e;
+  --pink:#ea4b71; --mint:#6ee7b7; --violet:#7c5ce0; --green:#18a97f; --amber:#e08a2b;
+  --light:#f7f5fb; --card:#fff; --line:#e6e1f2;
+  --txt:#1e1a2e; --muted:#6a6386; --muted-l:#a9a2c4;
+  --sans:"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:#0d0b16;font-family:var(--sans);overflow:hidden;color:var(--txt)}
+#stage{position:absolute;top:50%;left:50%;width:1280px;height:720px;transform-origin:center center;overflow:hidden;border-radius:6px;box-shadow:0 30px 80px rgba(0,0,0,.55)}
+
+.slide{position:absolute;inset:0;display:none;overflow:hidden}
+.slide.active{display:block}
+.slide.dark{background:var(--ink);color:#fff}
+.slide.light{background:var(--light)}
+.pad{position:absolute;inset:0;padding:42px 58px}
+
+/* decoração */
+.halo{position:absolute;border-radius:50%;background:var(--ink2);opacity:.5}
+.halo-b{opacity:.3}
+.blob{position:absolute;border-radius:50%;background:#ede8f7}
+.motif{position:absolute;right:78px;bottom:66px;width:270px;overflow:visible}
+.motif .edges line{stroke:var(--ink3);stroke-width:.028}
+.motif rect.node{fill:var(--ink2);stroke:var(--ink3);stroke-width:.026}
+.motif rect.node-accent.pink{fill:var(--pink)}
+.motif rect.node-accent.mint{fill:var(--mint)}
+.section .motif{width:300px}
+
+/* slides de seção */
+.section-body{position:absolute;left:82px;top:50%;transform:translateY(-50%);max-width:900px}
+.bar{position:absolute;left:0;top:50%;transform:translateY(-50%);width:15px;height:144px;border-radius:99px}
+.bar.pink{background:var(--pink)} .bar.mint{background:var(--mint)}
+.section-body h2{margin-left:48px;font-size:70px;line-height:1.06;font-weight:800;letter-spacing:-1.4px}
+.lead-icon{position:absolute;left:48px;top:-110px;font-size:44px;line-height:0}
+.lead-icon.pink{color:var(--pink)} .lead-icon.mint{color:var(--mint)}
+.lead-icon svg{display:block}
+
+/* capa */
+.cover-text{position:absolute;left:86px;top:118px;width:720px}
+.eyebrow{display:block;font-size:14px;font-weight:700;letter-spacing:.28em;text-transform:uppercase}
+.eyebrow.mint{color:var(--mint)} .eyebrow.muted{color:var(--muted-l)}
+.cover h1{margin-top:26px;font-size:62px;line-height:1.1;font-weight:800;letter-spacing:-1.6px}
+.cover h1 em{font-style:normal;color:var(--pink)}
+.rule{width:144px;border:0;border-top:2px solid var(--ink3);margin:46px 0 30px}
+.speaker{margin-top:10px;font-size:28px;font-weight:700}
+.cover-graph{position:absolute;right:74px;top:206px;width:406px;height:248px}
+.cover-graph .motif{position:absolute;inset:0;width:100%;right:auto;bottom:auto}
+.graph-icon{position:absolute;transform:translate(-50%,-50%);color:#fff;font-size:23px;line-height:0}
+.graph-icon svg{display:block}
+
+/* tipografia de conteúdo */
+.title{font-size:50px;font-weight:800;letter-spacing:-1.1px;color:var(--txt)}
+.subtitle{margin-top:10px;font-size:21px;color:var(--muted)}
+
+/* checklist */
+.checklist{list-style:none;margin-top:38px;display:flex;flex-direction:column;gap:16px}
+.checklist li{display:flex;align-items:center;gap:16px;height:75px;padding:0 30px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 4px 14px rgba(110,98,150,.10)}
+.checklist strong{font-size:20px;font-weight:700;color:var(--txt)}
+.checklist .dim{font-size:17.5px;color:var(--muted)}
+.tick{display:grid;place-items:center;width:38px;height:38px;flex:0 0 38px;border-radius:50%;color:#fff;font-size:16px}
+.tick svg{display:block}
+.tick.big{width:58px;height:58px;flex-basis:58px;font-size:26px}
+.tick.pink{background:var(--pink)} .tick.violet{background:var(--violet)}
+.tick.green{background:var(--green)} .tick.amber{background:var(--amber)}
+
+/* n8n */
+.callout{display:flex;align-items:center;gap:26px;margin-top:24px;padding:26px 32px;background:var(--ink);border-radius:12px;color:#d9d3ec;font-size:19px;line-height:1.45}
+.callout strong{color:#fff}
+.flow{display:flex;align-items:center;gap:8px;margin-top:26px}
+.flow .card{flex:1;height:250px;padding:30px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 4px 14px rgba(110,98,150,.10)}
+.flow .card h3{margin-top:22px;font-size:23px;font-weight:800;color:var(--txt)}
+.flow .card p{margin-top:12px;font-size:17px;line-height:1.45;color:var(--muted)}
+.flow-arrow{flex:0 0 22px;color:var(--pink);font-size:20px;line-height:0}
+.flow-arrow svg{display:block}
+.footnote{margin-top:24px;font-size:16.5px;font-style:italic;color:var(--muted)}
+
+/* agradecimentos */
+.slide.light .lead-icon{position:static;display:block;font-size:38px;color:var(--pink);margin-bottom:22px}
+.thanks{display:flex;gap:20px;margin-top:34px}
+.thanks .card{flex:1;height:274px;padding:32px 28px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 4px 14px rgba(110,98,150,.10)}
+.thanks .card h3{margin-top:24px;font-size:23px;font-weight:800;color:var(--txt)}
+.thanks .card p{margin-top:18px;font-size:16.5px;line-height:1.5;color:var(--muted)}
+
+/* contatos */
+.contact-left{position:absolute;left:86px;top:110px;width:672px}
+.contact h2{margin-top:16px;font-size:56px;font-weight:800;letter-spacing:-1.4px}
+.contact-row{display:flex;align-items:center;gap:18px;margin-top:24px;padding:22px 30px;background:var(--ink2);border:1px solid var(--ink3);border-radius:12px;text-decoration:none;color:#fff;transition:border-color .18s ease,transform .18s ease}
+.contact-row:hover{border-color:var(--pink);transform:translateX(4px)}
+.contact-row small{display:block;font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted-l)}
+.contact-row strong{display:block;margin-top:5px;font-size:22px}
+.qr-card{position:absolute;left:869px;top:211px;width:341px;padding:28px 20px;background:#fff;border-radius:14px;text-align:center;text-decoration:none;color:var(--txt)}
+.qr-card img{width:250px;height:250px;display:block;margin:0 auto 18px}
+.qr-card strong{display:block;font-size:20px}
+.qr-card small{display:block;margin-top:6px;font-size:15px;color:var(--muted)}
+
+/* controles */
+#bar{position:fixed;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.10);z-index:9}
+#bar span{display:block;height:100%;background:var(--pink);transition:width .25s ease}
+#ui{position:fixed;right:18px;bottom:16px;display:flex;align-items:center;gap:8px;z-index:10;
+    font-size:13px;color:#b9b2d1;opacity:.35;transition:opacity .2s ease}
+#ui:hover,body.show-ui #ui{opacity:1}
+#ui button{width:32px;height:32px;border:1px solid #3a3355;background:#1c1830;color:#e8e4f5;border-radius:8px;cursor:pointer;font-size:14px}
+#ui button:hover{border-color:var(--pink)}
+#ui button:focus-visible,.contact-row:focus-visible,.qr-card:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
+#hint{position:fixed;left:20px;bottom:16px;z-index:10;font-size:12.5px;color:#7d7699;opacity:.35;transition:opacity .2s ease}
+#hint:hover,body.show-ui #hint{opacity:1}
+
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+@page{size:1280px 720px;margin:0}
+@media print{
+  body{overflow:visible;background:#fff}
+  #stage{position:static;width:1280px;height:auto;transform:none!important;box-shadow:none;border-radius:0}
+  .slide{position:relative;display:block!important;width:1280px;height:720px;break-after:page;page-break-after:always}
+  #ui,#hint,#bar{display:none}
+  .slide.dark,.slide.light{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<main id="stage">
+
+<section class="slide dark cover" data-title="Capa">
+  <div class="halo" style="left:758px;top:-211px;width:787px;height:787px;opacity:.5"></div>
+  <div class="halo" style="left:-288px;top:490px;width:538px;height:538px;opacity:.3"></div>
+  <div class="cover-text">
+    <span class="eyebrow mint">Minicurso</span>
+    <h1>Automação e<br><em>Agentes de IA</em><br>para Iniciantes</h1>
+    <hr class="rule">
+    <span class="eyebrow muted">Palestrante</span>
+    <p class="speaker">Pedro Henrique Sales de Oliveira</p>
+  </div>
+  <div class="cover-graph">
+    <svg class="motif big" viewBox="0 0 4.12 2.52" aria-hidden="true"><g class="edges"><line x1="0.31" y1="1.26" x2="2.06" y2="0.31"/><line x1="0.31" y1="1.26" x2="2.06" y2="2.21"/><line x1="2.06" y1="0.31" x2="3.81" y2="1.26"/><line x1="2.06" y1="2.21" x2="3.81" y2="1.26"/></g><rect x="0" y="0.95" width="0.62" height="0.62" rx="0.248" class="node"/><rect x="1.75" y="0" width="0.62" height="0.62" rx="0.248" class="node"/><rect x="1.75" y="1.9" width="0.62" height="0.62" rx="0.248" class="node"/><rect x="3.5" y="0.95" width="0.62" height="0.62" rx="0.248" class="node-accent pink"/></svg><i class="graph-icon" style="left:7.524271844660194%;top:50%"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 320 512" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M296 160H180.6l42.6-129.8C227.2 15 215.7 0 200 0H56C44 0 33.8 8.9 32.2 20.8l-32 240C-1.7 275.2 9.5 288 24 288h118.7L96.6 482.5c-3.6 15.2 8 29.5 23.3 29.5 8.4 0 16.4-4.4 20.8-12l176-304c9.3-15.9-2.2-36-20.7-36z"></path></svg></i><i class="graph-icon" style="left:50%;top:12.3015873015873%"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 512 512" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M487.4 315.7l-42.6-24.6c4.3-23.2 4.3-47 0-70.2l42.6-24.6c4.9-2.8 7.1-8.6 5.5-14-11.1-35.6-30-67.8-54.7-94.6-3.8-4.1-10-5.1-14.8-2.3L380.8 110c-17.9-15.4-38.5-27.3-60.8-35.1V25.8c0-5.6-3.9-10.5-9.4-11.7-36.7-8.2-74.3-7.8-109.2 0-5.5 1.2-9.4 6.1-9.4 11.7V75c-22.2 7.9-42.8 19.8-60.8 35.1L88.7 85.5c-4.9-2.8-11-1.9-14.8 2.3-24.7 26.7-43.6 58.9-54.7 94.6-1.7 5.4.6 11.2 5.5 14L67.3 221c-4.3 23.2-4.3 47 0 70.2l-42.6 24.6c-4.9 2.8-7.1 8.6-5.5 14 11.1 35.6 30 67.8 54.7 94.6 3.8 4.1 10 5.1 14.8 2.3l42.6-24.6c17.9 15.4 38.5 27.3 60.8 35.1v49.2c0 5.6 3.9 10.5 9.4 11.7 36.7 8.2 74.3 7.8 109.2 0 5.5-1.2 9.4-6.1 9.4-11.7v-49.2c22.2-7.9 42.8-19.8 60.8-35.1l42.6 24.6c4.9 2.8 11 1.9 14.8-2.3 24.7-26.7 43.6-58.9 54.7-94.6 1.5-5.5-.7-11.3-5.6-14.1zM256 336c-44.1 0-80-35.9-80-80s35.9-80 80-80 80 35.9 80 80-35.9 80-80 80z"></path></svg></i><i class="graph-icon" style="left:50%;top:87.6984126984127%"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 384 512" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M320,32a32,32,0,0,0-64,0v96h64Zm48,128H16A16,16,0,0,0,0,176v32a16,16,0,0,0,16,16H32v32A160.07,160.07,0,0,0,160,412.8V512h64V412.8A160.07,160.07,0,0,0,352,256V224h16a16,16,0,0,0,16-16V176A16,16,0,0,0,368,160ZM128,32a32,32,0,0,0-64,0v96h64Z"></path></svg></i><i class="graph-icon" style="left:92.47572815533981%;top:50%"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 640 512" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M32,224H64V416H32A31.96166,31.96166,0,0,1,0,384V256A31.96166,31.96166,0,0,1,32,224Zm512-48V448a64.06328,64.06328,0,0,1-64,64H160a64.06328,64.06328,0,0,1-64-64V176a79.974,79.974,0,0,1,80-80H288V32a32,32,0,0,1,64,0V96H464A79.974,79.974,0,0,1,544,176ZM264,256a40,40,0,1,0-40,40A39.997,39.997,0,0,0,264,256Zm-8,128H192v32h64Zm96,0H288v32h64ZM456,256a40,40,0,1,0-40,40A39.997,39.997,0,0,0,456,256Zm-8,128H384v32h64ZM640,256V384a31.96166,31.96166,0,0,1-32,32H576V224h32A31.96166,31.96166,0,0,1,640,256Z"></path></svg></i>
+  </div>
+</section>
+
+<section class="slide dark section" data-title="Quem são vocês?">
+  <div class="halo halo-a" style="left:845px;top:-154px;width:614px;height:614px"></div>
+  <div class="halo halo-b" style="left:-163px;top:442px;width:442px;height:442px"></div>
+  <svg class="motif" viewBox="0 0 4.12 2.52" aria-hidden="true"><g class="edges"><line x1="0.31" y1="1.26" x2="2.06" y2="0.31"/><line x1="0.31" y1="1.26" x2="2.06" y2="2.21"/><line x1="2.06" y1="0.31" x2="3.81" y2="1.26"/><line x1="2.06" y1="2.21" x2="3.81" y2="1.26"/></g><rect x="0" y="0.95" width="0.62" height="0.62" rx="0.248" class="node-accent mint"/><rect x="1.75" y="0" width="0.62" height="0.62" rx="0.248" class="node"/><rect x="1.75" y="1.9" width="0.62" height="0.62" rx="0.248" class="node"/><rect x="3.5" y="0.95" width="0.62" height="0.62" rx="0.248" class="node"/></svg>
+  <div class="section-body">
+    <span class="bar mint"></span>
+    
+    <h2 style="">Quem são vocês?</h2>
+  </div>
+</section>
+
+<section class="slide light" data-title="Quem é Pedro Sales?">
+  <div class="blob" style="left:1066px;top:-144px;width:403px;height:403px"></div>
+  <div class="pad">
+    <h2 class="title">Quem é Pedro Sales?</h2>
+    <p class="subtitle">Um pouco sobre quem vai falar com vocês nos próximos minutos</p>
+    <ul class="checklist">
+      <li><span class="tick pink"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 512 512" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M173.898 439.404l-166.4-166.4c-9.997-9.997-9.997-26.206 0-36.204l36.203-36.204c9.997-9.998 26.207-9.998 36.204 0L192 312.69 432.095 72.596c9.997-9.997 26.207-9.997 36.204 0l36.203 36.204c9.997 9.997 9.997 26.206 0 36.204l-294.4 294.401c-9.998 9.997-26.207 9.997-36.204-.001z"></path></svg></span><strong>Estudante de Engenharia de Software</strong><span class="dim">3º período (P3) — ainda aprendendo, e adorando isso</span></li><li><span class="tick pink"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 512 512" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M173.898 439.404l-166.4-166.4c-9.997-9.997-9.997-26.206 0-36.204l36.203-36.204c9.997-9.998 26.207-9.998 36.204 0L192 312.69 432.095 72.596c9.997-9.997 26.207-9.997 36.204 0l36.203 36.204c9.997 9.997 9.997 26.206 0 36.204l-294.4 294.401c-9.998 9.997-26.207 9.997-36.204-.001z"></path></svg></span><strong>Estagiário na ADR Empreendimentos</strong><span class="dim">colocando a teoria para trabalhar no mundo real</span></li><li><span class="tick pink"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 512 512" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M173.898 439.404l-166.4-166.4c-9.997-9.997-9.997-26.206 0-36.204l36.203-36.204c9.997-9.998 26.207-9.998 36.204 0L192 312.69 432.095 72.596c9.997-9.997 26.207-9.997 36.204 0l36.203 36.204c9.997 9.997 9.997 26.206 0 36.204l-294.4 294.401c-9.998 9.997-26.207 9.997-36.204-.001z"></path></svg></span><strong>Flamenguista de coração</strong><span class="dim">uma vez Flamengo, sempre Flamengo</span></li><li><span class="tick pink"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 512 512" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M173.898 439.404l-166.4-166.4c-9.997-9.997-9.997-26.206 0-36.204l36.203-36.204c9.997-9.998 26.207-9.998 36.204 0L192 312.69 432.095 72.596c9.997-9.997 26.207-9.997 36.204 0l36.203 36.204c9.997 9.997 9.997 26.206 0 36.204l-294.4 294.401c-9.998 9.997-26.207 9.997-36.204-.001z"></path></svg></span><strong>Apaixonado por uma bela desenvolvedora de Sistemas para Internet</strong><span class="dim">a melhor parte da história</span></li><li><span class="tick pink"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 512 512" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M173.898 439.404l-166.4-166.4c-9.997-9.997-9.997-26.206 0-36.204l36.203-36.204c9.997-9.998 26.207-9.998 36.204 0L192 312.69 432.095 72.596c9.997-9.997 26.207-9.997 36.204 0l36.203 36.204c9.997 9.997 9.997 26.206 0 36.204l-294.4 294.401c-9.998 9.997-26.207 9.997-36.204-.001z"></path></svg></span><strong>Atleta nas horas vagas</strong><span class="dim">em busca do primeiro título do JES pelo PYTAON!</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="slide dark section" data-title="Vamos começar a automatizar?">
+  <div class="halo halo-a" style="left:902px;top:-115px;width:614px;height:614px"></div>
+  <div class="halo halo-b" style="left:-192px;top:480px;width:442px;height:442px"></div>
+  <svg class="motif" viewBox="0 0 4.12 2.52" aria-hidden="true"><g class="edges"><line x1="0.31" y1="1.26" x2="2.06" y2="0.31"/><line x1="0.31" y1="1.26" x2="2.06" y2="2.21"/><line x1="2.06" y1="0.31" x2="3.81" y2="1.26"/><line x1="2.06" y1="2.21" x2="3.81" y2="1.26"/></g><rect x="0" y="0.95" width="0.62" height="0.62" rx="0.248" class="node"/><rect x="1.75" y="0" width="0.62" height="0.62" rx="0.248" class="node-accent pink"/><rect x="1.75" y="1.9" width="0.62" height="0.62" rx="0.248" class="node"/><rect x="3.5" y="0.95" width="0.62" height="0.62" rx="0.248" class="node"/></svg>
+  <div class="section-body">
+    <span class="bar pink"></span>
+    
+    <h2 style="max-width:820px">Vamos começar a<br>automatizar?</h2>
+  </div>
+</section>
+
+<section class="slide dark section" data-title="O que é esse tal de n8n?">
+  <div class="halo halo-a" style="left:806px;top:-192px;width:614px;height:614px"></div>
+  <div class="halo halo-b" style="left:-163px;top:442px;width:442px;height:442px"></div>
+  <svg class="motif" viewBox="0 0 4.12 2.52" aria-hidden="true"><g class="edges"><line x1="0.31" y1="1.26" x2="2.06" y2="0.31"/><line x1="0.31" y1="1.26" x2="2.06" y2="2.21"/><line x1="2.06" y1="0.31" x2="3.81" y2="1.26"/><line x1="2.06" y1="2.21" x2="3.81" y2="1.26"/></g><rect x="0" y="0.95" width="0.62" height="0.62" rx="0.248" class="node"/><rect x="1.75" y="0" width="0.62" height="0.62" rx="0.248" class="node"/><rect x="1.75" y="1.9" width="0.62" height="0.62" rx="0.248" class="node-accent mint"/><rect x="3.5" y="0.95" width="0.62" height="0.62" rx="0.248" class="node"/></svg>
+  <div class="section-body">
+    <span class="bar mint"></span>
+    
+    <h2 style="max-width:860px">O que é esse tal de n8n?</h2>
+  </div>
+</section>
+
+<section class="slide light" data-title="Como o n8n funciona">
+  <div class="blob" style="left:-154px;top:518px;width:384px;height:384px"></div>
+  <div class="pad">
+    <h2 class="title">n8n: automação que você desenha</h2>
+    <div class="callout">
+      <span class="tick pink big"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 640 512" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M128 352H32c-17.67 0-32 14.33-32 32v96c0 17.67 14.33 32 32 32h96c17.67 0 32-14.33 32-32v-96c0-17.67-14.33-32-32-32zm-24-80h192v48h48v-48h192v48h48v-57.59c0-21.17-17.23-38.41-38.41-38.41H344v-64h40c17.67 0 32-14.33 32-32V32c0-17.67-14.33-32-32-32H256c-17.67 0-32 14.33-32 32v96c0 17.67 14.33 32 32 32h40v64H94.41C73.23 224 56 241.23 56 262.41V320h48v-48zm264 80h-96c-17.67 0-32 14.33-32 32v96c0 17.67 14.33 32 32 32h96c17.67 0 32-14.33 32-32v-96c0-17.67-14.33-32-32-32zm240 0h-96c-17.67 0-32 14.33-32 32v96c0 17.67 14.33 32 32 32h96c17.67 0 32-14.33 32-32v-96c0-17.67-14.33-32-32-32z"></path></svg></span>
+      <p><strong>É uma ferramenta visual de automação de fluxos de trabalho.</strong><br>
+      Em vez de escrever código do zero, você arrasta blocos numa tela e conecta um no outro para dizer o que o sistema deve fazer sozinho.</p>
+    </div>
+    <div class="flow">
+      
+      <article class="card">
+        <span class="tick pink big"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 320 512" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M296 160H180.6l42.6-129.8C227.2 15 215.7 0 200 0H56C44 0 33.8 8.9 32.2 20.8l-32 240C-1.7 275.2 9.5 288 24 288h118.7L96.6 482.5c-3.6 15.2 8 29.5 23.3 29.5 8.4 0 16.4-4.4 20.8-12l176-304c9.3-15.9-2.2-36-20.7-36z"></path></svg></span>
+        <h3>1. Gatilho</h3>
+        <p>Algo acontece e dispara o fluxo: um horário marcado, um e-mail que chega, uma mensagem no WhatsApp ou um formulário enviado.</p>
+      </article><span class="flow-arrow"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 448 512" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M190.5 66.9l22.2-22.2c9.4-9.4 24.6-9.4 33.9 0L441 239c9.4 9.4 9.4 24.6 0 33.9L246.6 467.3c-9.4 9.4-24.6 9.4-33.9 0l-22.2-22.2c-9.5-9.5-9.3-25 .4-34.3L311.4 296H24c-13.3 0-24-10.7-24-24v-32c0-13.3 10.7-24 24-24h287.4L190.9 101.2c-9.8-9.3-10-24.8-.4-34.3z"></path></svg></span>
+      <article class="card">
+        <span class="tick violet big"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 512 512" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M487.4 315.7l-42.6-24.6c4.3-23.2 4.3-47 0-70.2l42.6-24.6c4.9-2.8 7.1-8.6 5.5-14-11.1-35.6-30-67.8-54.7-94.6-3.8-4.1-10-5.1-14.8-2.3L380.8 110c-17.9-15.4-38.5-27.3-60.8-35.1V25.8c0-5.6-3.9-10.5-9.4-11.7-36.7-8.2-74.3-7.8-109.2 0-5.5 1.2-9.4 6.1-9.4 11.7V75c-22.2 7.9-42.8 19.8-60.8 35.1L88.7 85.5c-4.9-2.8-11-1.9-14.8 2.3-24.7 26.7-43.6 58.9-54.7 94.6-1.7 5.4.6 11.2 5.5 14L67.3 221c-4.3 23.2-4.3 47 0 70.2l-42.6 24.6c-4.9 2.8-7.1 8.6-5.5 14 11.1 35.6 30 67.8 54.7 94.6 3.8 4.1 10 5.1 14.8 2.3l42.6-24.6c17.9 15.4 38.5 27.3 60.8 35.1v49.2c0 5.6 3.9 10.5 9.4 11.7 36.7 8.2 74.3 7.8 109.2 0 5.5-1.2 9.4-6.1 9.4-11.7v-49.2c22.2-7.9 42.8-19.8 60.8-35.1l42.6 24.6c4.9 2.8 11 1.9 14.8-2.3 24.7-26.7 43.6-58.9 54.7-94.6 1.5-5.5-.7-11.3-5.6-14.1zM256 336c-44.1 0-80-35.9-80-80s35.9-80 80-80 80 35.9 80 80-35.9 80-80 80z"></path></svg></span>
+        <h3>2. Nós (nodes)</h3>
+        <p>Cada bloco faz uma tarefa: buscar dados, filtrar, transformar, decidir caminhos — ou chamar uma IA para pensar por você.</p>
+      </article><span class="flow-arrow"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 448 512" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M190.5 66.9l22.2-22.2c9.4-9.4 24.6-9.4 33.9 0L441 239c9.4 9.4 9.4 24.6 0 33.9L246.6 467.3c-9.4 9.4-24.6 9.4-33.9 0l-22.2-22.2c-9.5-9.5-9.3-25 .4-34.3L311.4 296H24c-13.3 0-24-10.7-24-24v-32c0-13.3 10.7-24 24-24h287.4L190.9 101.2c-9.8-9.3-10-24.8-.4-34.3z"></path></svg></span>
+      <article class="card">
+        <span class="tick green big"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 512 512" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M505.12019,19.09375c-1.18945-5.53125-6.65819-11-12.207-12.1875C460.716,0,435.507,0,410.40747,0,307.17523,0,245.26909,55.20312,199.05238,128H94.83772c-16.34763.01562-35.55658,11.875-42.88664,26.48438L2.51562,253.29688A28.4,28.4,0,0,0,0,264a24.00867,24.00867,0,0,0,24.00582,24H127.81618l-22.47457,22.46875c-11.36521,11.36133-12.99607,32.25781,0,45.25L156.24582,406.625c11.15623,11.1875,32.15619,13.15625,45.27726,0l22.47457-22.46875V488a24.00867,24.00867,0,0,0,24.00581,24,28.55934,28.55934,0,0,0,10.707-2.51562l98.72834-49.39063c14.62888-7.29687,26.50776-26.5,26.50776-42.85937V312.79688c72.59753-46.3125,128.03493-108.40626,128.03493-211.09376C512.07526,76.5,512.07526,51.29688,505.12019,19.09375ZM384.04033,168A40,40,0,1,1,424.05,128,40.02322,40.02322,0,0,1,384.04033,168Z"></path></svg></span>
+        <h3>3. Ação</h3>
+        <p>O resultado é entregue: planilha atualizada, resposta enviada, relatório no seu e-mail. Tudo sem você clicar em nada.</p>
+      </article>
+    </div>
+    <p class="footnote">Open source, roda na nuvem ou na sua própria máquina e conversa com centenas de aplicativos — inclusive modelos de IA.</p>
+  </div>
+</section>
+
+<section class="slide dark section" data-title="Hands on">
+  <div class="halo halo-a" style="left:826px;top:-182px;width:614px;height:614px"></div>
+  <div class="halo halo-b" style="left:-163px;top:442px;width:442px;height:442px"></div>
+  <svg class="motif" viewBox="0 0 4.12 2.52" aria-hidden="true"><g class="edges"><line x1="0.31" y1="1.26" x2="2.06" y2="0.31"/><line x1="0.31" y1="1.26" x2="2.06" y2="2.21"/><line x1="2.06" y1="0.31" x2="3.81" y2="1.26"/><line x1="2.06" y1="2.21" x2="3.81" y2="1.26"/></g><rect x="0" y="0.95" width="0.62" height="0.62" rx="0.248" class="node"/><rect x="1.75" y="0" width="0.62" height="0.62" rx="0.248" class="node-accent mint"/><rect x="1.75" y="1.9" width="0.62" height="0.62" rx="0.248" class="node"/><rect x="3.5" y="0.95" width="0.62" height="0.62" rx="0.248" class="node"/></svg>
+  <div class="section-body">
+    <span class="bar mint"></span>
+    
+    <h2 style="font-size:91px;letter-spacing:-1px">HANDS ON</h2>
+  </div>
+</section>
+
+<section class="slide dark section" data-title="O segredo que muda tudo">
+  <div class="halo halo-a" style="left:883px;top:-134px;width:614px;height:614px"></div>
+  <div class="halo halo-b" style="left:-163px;top:442px;width:442px;height:442px"></div>
+  <svg class="motif" viewBox="0 0 4.12 2.52" aria-hidden="true"><g class="edges"><line x1="0.31" y1="1.26" x2="2.06" y2="0.31"/><line x1="0.31" y1="1.26" x2="2.06" y2="2.21"/><line x1="2.06" y1="0.31" x2="3.81" y2="1.26"/><line x1="2.06" y1="2.21" x2="3.81" y2="1.26"/></g><rect x="0" y="0.95" width="0.62" height="0.62" rx="0.248" class="node"/><rect x="1.75" y="0" width="0.62" height="0.62" rx="0.248" class="node"/><rect x="1.75" y="1.9" width="0.62" height="0.62" rx="0.248" class="node"/><rect x="3.5" y="0.95" width="0.62" height="0.62" rx="0.248" class="node-accent pink"/></svg>
+  <div class="section-body">
+    <span class="bar pink"></span>
+    <i class="lead-icon pink"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 512 512" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M512 176.001C512 273.203 433.202 352 336 352c-11.22 0-22.19-1.062-32.827-3.069l-24.012 27.014A23.999 23.999 0 0 1 261.223 384H224v40c0 13.255-10.745 24-24 24h-40v40c0 13.255-10.745 24-24 24H24c-13.255 0-24-10.745-24-24v-78.059c0-6.365 2.529-12.47 7.029-16.971l161.802-161.802C163.108 213.814 160 195.271 160 176 160 78.798 238.797.001 335.999 0 433.488-.001 512 78.511 512 176.001zM336 128c0 26.51 21.49 48 48 48s48-21.49 48-48-21.49-48-48-48-48 21.49-48 48z"></path></svg></i>
+    <h2 style="max-width:820px">O segredo que<br>muda tudo</h2>
+  </div>
+</section>
+
+<section class="slide light" data-title="Agradecimentos">
+  <div class="blob" style="left:1094px;top:528px;width:346px;height:346px"></div>
+  <div class="pad">
+    <i class="lead-icon pink solid"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 512 512" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M462.3 62.6C407.5 15.9 326 24.3 275.7 76.2L256 96.5l-19.7-20.3C186.1 24.3 104.5 15.9 49.7 62.6c-62.8 53.6-66.1 149.8-9.9 207.9l193.5 199.8c12.5 12.9 32.8 12.9 45.3 0l193.5-199.8c56.3-58.1 53-154.3-9.8-207.9z"></path></svg></i>
+    <h2 class="title">Muito obrigado!</h2>
+    <p class="subtitle">Nada disso aconteceria sozinho — esta apresentação tem muita gente por trás.</p>
+    <div class="thanks">
+      
+      <article class="card">
+        <span class="tick pink big"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 640 512" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M622.34 153.2L343.4 67.5c-15.2-4.67-31.6-4.67-46.79 0L17.66 153.2c-23.54 7.23-23.54 38.36 0 45.59l48.63 14.94c-10.67 13.19-17.23 29.28-17.88 46.9C38.78 266.15 32 276.11 32 288c0 10.78 5.68 19.85 13.86 25.65L20.33 428.53C18.11 438.52 25.71 448 35.94 448h56.11c10.24 0 17.84-9.48 15.62-19.47L82.14 313.65C90.32 307.85 96 298.78 96 288c0-11.57-6.47-21.25-15.66-26.87.76-15.02 8.44-28.3 20.69-36.72L296.6 284.5c9.06 2.78 26.44 6.25 46.79 0l278.95-85.7c23.55-7.24 23.55-38.36 0-45.6zM352.79 315.09c-28.53 8.76-52.84 3.92-65.59 0l-145.02-44.55L128 384c0 35.35 85.96 64 192 64s192-28.65 192-64l-14.18-113.47-145.03 44.56z"></path></svg></span>
+        <h3>IFPB</h3>
+        <p>Pela estrutura, pelo espaço e por abrir as portas para quem está começando.</p>
+      </article>
+      <article class="card">
+        <span class="tick violet big"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 448 512" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M64 224h13.5c24.7 56.5 80.9 96 146.5 96s121.8-39.5 146.5-96H384c8.8 0 16-7.2 16-16v-96c0-8.8-7.2-16-16-16h-13.5C345.8 39.5 289.6 0 224 0S102.2 39.5 77.5 96H64c-8.8 0-16 7.2-16 16v96c0 8.8 7.2 16 16 16zm40-88c0-22.1 21.5-40 48-40h144c26.5 0 48 17.9 48 40v24c0 53-43 96-96 96h-48c-53 0-96-43-96-96v-24zm72 72l12-36 36-12-36-12-12-36-12 36-36 12 36 12 12 36zm151.6 113.4C297.7 340.7 262.2 352 224 352s-73.7-11.3-103.6-30.6C52.9 328.5 0 385 0 454.4v9.6c0 26.5 21.5 48 48 48h80v-64c0-17.7 14.3-32 32-32h128c17.7 0 32 14.3 32 32v64h80c26.5 0 48-21.5 48-48v-9.6c0-69.4-52.9-125.9-120.4-133zM272 448c-8.8 0-16 7.2-16 16s7.2 16 16 16 16-7.2 16-16-7.2-16-16-16zm-96 0c-8.8 0-16 7.2-16 16v48h32v-48c0-8.8-7.2-16-16-16z"></path></svg></span>
+        <h3>Professor Luiz</h3>
+        <p>Pelo incentivo, pela orientação e pelo empurrão que fez tudo isso sair do papel.</p>
+      </article>
+      <article class="card">
+        <span class="tick green big"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 640 512" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M96 224c35.3 0 64-28.7 64-64s-28.7-64-64-64-64 28.7-64 64 28.7 64 64 64zm448 0c35.3 0 64-28.7 64-64s-28.7-64-64-64-64 28.7-64 64 28.7 64 64 64zm32 32h-64c-17.6 0-33.5 7.1-45.1 18.6 40.3 22.1 68.9 62 75.1 109.4h66c17.7 0 32-14.3 32-32v-32c0-35.3-28.7-64-64-64zm-256 0c61.9 0 112-50.1 112-112S381.9 32 320 32 208 82.1 208 144s50.1 112 112 112zm76.8 32h-8.3c-20.8 10-43.9 16-68.5 16s-47.6-6-68.5-16h-8.3C179.6 288 128 339.6 128 403.2V432c0 26.5 21.5 48 48 48h288c26.5 0 48-21.5 48-48v-28.8c0-63.6-51.6-115.2-115.2-115.2zm-223.7-13.4C161.5 263.1 145.6 256 128 256H64c-35.3 0-64 28.7-64 64v32c0 17.7 14.3 32 32 32h65.9c6.3-47.4 34.9-87.3 75.2-109.4z"></path></svg></span>
+        <h3>UAI</h3>
+        <p>Por organizar, mobilizar e manter viva a cultura de compartilhar conhecimento.</p>
+      </article>
+      <article class="card">
+        <span class="tick amber big"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 512 512" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M336 16l0 64c0 8.8-7.2 16-16 16s-16-7.2-16-16l0-64c0-8.8 7.2-16 16-16s16 7.2 16 16zm-98.7 7.1l32 48c4.9 7.4 2.9 17.3-4.4 22.2s-17.3 2.9-22.2-4.4l-32-48c-4.9-7.4-2.9-17.3 4.4-22.2s17.3-2.9 22.2 4.4zM135 119c9.4-9.4 24.6-9.4 33.9 0L292.7 242.7c10.1 10.1 27.3 2.9 27.3-11.3l0-39.4c0-17.7 14.3-32 32-32s32 14.3 32 32l0 153.6c0 57.1-30 110-78.9 139.4c-64 38.4-145.8 28.3-198.5-24.4L7 361c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0l53 53c6.1 6.1 16 6.1 22.1 0s6.1-16 0-22.1L23 265c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0l93 93c6.1 6.1 16 6.1 22.1 0s6.1-16 0-22.1L55 185c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0l117 117c6.1 6.1 16 6.1 22.1 0s6.1-16 0-22.1l-93-93c-9.4-9.4-9.4-24.6 0-33.9zM433.1 484.9c-24.2 14.5-50.9 22.1-77.7 23.1c48.1-39.6 76.6-99 76.6-162.4l0-98.1c8.2-.1 16-6.4 16-16l0-39.4c0-17.7 14.3-32 32-32s32 14.3 32 32l0 153.6c0 57.1-30 110-78.9 139.4zM424.9 18.7c7.4 4.9 9.3 14.8 4.4 22.2l-32 48c-4.9 7.4-14.8 9.3-22.2 4.4s-9.3-14.8-4.4-22.2l32-48c4.9-7.4 14.8-9.3 22.2-4.4z"></path></svg></span>
+        <h3>A todos os presentes</h3>
+        <p>Por doarem o tempo de vocês. Sem plateia, não existe apresentação.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="slide dark contact" data-title="Contatos">
+  <div class="halo" style="left:-230px;top:-211px;width:634px;height:634px;opacity:.38"></div>
+  <div class="halo" style="left:1018px;top:480px;width:442px;height:442px;opacity:.3"></div>
+  <div class="contact-left">
+    <span class="eyebrow mint">Vamos manter contato</span>
+    <h2>Me chama aí!</h2>
+    <a class="contact-row" href="mailto:sales.pedro@academico.ifpb.edu.br">
+      <span class="tick pink"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 512 512" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M502.3 190.8c3.9-3.1 9.7-.2 9.7 4.7V400c0 26.5-21.5 48-48 48H48c-26.5 0-48-21.5-48-48V195.6c0-5 5.7-7.8 9.7-4.7 22.4 17.4 52.1 39.5 154.1 113.6 21.1 15.4 56.7 47.8 92.2 47.6 35.7.3 72-32.8 92.3-47.6 102-74.1 131.6-96.3 154-113.7zM256 320c23.2.4 56.6-29.2 73.4-41.4 132.7-96.3 142.8-104.7 173.4-128.7 5.8-4.5 9.2-11.5 9.2-18.9v-19c0-26.5-21.5-48-48-48H48C21.5 64 0 85.5 0 112v19c0 7.4 3.4 14.3 9.2 18.9 30.6 23.9 40.7 32.4 173.4 128.7 16.8 12.2 50.2 41.8 73.4 41.4z"></path></svg></span>
+      <span><small>E-mail</small><strong>sales.pedro@academico.ifpb.edu.br</strong></span>
+    </a>
+    <a class="contact-row" href="https://pedro-sales.vercel.app/" target="_blank" rel="noopener">
+      <span class="tick green"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 496 512" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M336.5 160C322 70.7 287.8 8 248 8s-74 62.7-88.5 152h177zM152 256c0 22.2 1.2 43.5 3.3 64h185.3c2.1-20.5 3.3-41.8 3.3-64s-1.2-43.5-3.3-64H155.3c-2.1 20.5-3.3 41.8-3.3 64zm324.7-96c-28.6-67.9-86.5-120.4-158-141.6 24.4 33.8 41.2 84.7 50 141.6h108zM177.2 18.4C105.8 39.6 47.8 92.1 19.3 160h108c8.7-56.9 25.5-107.8 49.9-141.6zM487.4 192H372.7c2.1 21 3.3 42.5 3.3 64s-1.2 43-3.3 64h114.6c5.5-20.5 8.6-41.8 8.6-64s-3.1-43.5-8.5-64zM120 256c0-21.5 1.2-43 3.3-64H8.6C3.2 212.5 0 233.8 0 256s3.2 43.5 8.6 64h114.6c-2-21-3.2-42.5-3.2-64zm39.5 96c14.5 89.3 48.7 152 88.5 152s74-62.7 88.5-152h-177zm159.3 141.6c71.4-21.2 129.4-73.7 158-141.6h-108c-8.8 56.9-25.6 107.8-50 141.6zM19.3 352c28.6 67.9 86.5 120.4 158 141.6-24.4-33.8-41.2-84.7-50-141.6h-108z"></path></svg></span>
+      <span><small>Portfólio</small><strong>pedro-sales.vercel.app</strong></span>
+    </a>
+  </div>
+  <a class="qr-card" href="https://pedro-sales.vercel.app/" target="_blank" rel="noopener">
+    <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAuQAAALkCAIAAADIxrcyAAARbElEQVR4nO3YMZLrunZAUbdLY1CiVPMfEVMlmgR/7vK3+wrv62xcrpWrcAiC3bvwc57nfwEAVP339AAAAP8XsQIApIkVACBNrAAAaWIFAEgTKwBAmlgBANLECgCQJlYAgDSxAgCkiRUAIE2sAABpYgUASBMrAECaWAEA0sQKAJAmVgCANLECAKSJFQAgTawAAGliBQBIEysAQJpYAQDSxAoAkCZWAIA0sQIApIkVACBNrAAAaWIFAEgTKwBAmlgBANLECgCQJlYAgDSxAgCkiRUAIE2sAABpYgUASBMrAECaWAEA0m5TCz/uz6ml+aXX+xhZd+VsrMy847p8x47v17fAf8LU/wU3KwBAmlgBANLECgCQJlYAgDSxAgCkiRUAIE2sAABpYgUASBMrAECaWAEA0sQKAJAmVgCANLECAKSJFQAgTawAAGliBQBIEysAQJpYAQDSxAoAkHabHuATr/cxPcI2Hvfn9AiXsLLPK+d56v1OfYNTz3u1fd6Rvfq9Hf8vuFkBANLECgCQJlYAgDSxAgCkiRUAIE2sAABpYgUASBMrAECaWAEA0sQKAJAmVgCANLECAKSJFQAgTawAAGliBQBIEysAQJpYAQDSxAoAkCZWAIC02/QA3/a4P6dH+GOv9zE9wh+zz7+3slcrM0+9ox2f92r7fDU77tWO/xdWuFkBANLECgCQJlYAgDSxAgCkiRUAIE2sAABpYgUASBMrAECaWAEA0sQKAJAmVgCANLECAKSJFQAgTawAAGliBQBIEysAQJpYAQDSxAoAkCZWAIC02/QA8D+93sf0CF+14/M+7s+Pf7vyvFPrArPcrAAAaWIFAEgTKwBAmlgBANLECgCQJlYAgDSxAgCkiRUAIE2sAABpYgUASBMrAECaWAEA0sQKAJAmVgCANLECAKSJFQAgTawAAGliBQBIEysAQNptegD+Tq/38fFvH/fnyLorVmaesuNeXe1cTbna89LnZgUASBMrAECaWAEA0sQKAJAmVgCANLECAKSJFQAgTawAAGliBQBIEysAQJpYAQDSxAoAkCZWAIA0sQIApIkVACBNrAAAaWIFAEgTKwBAmlgBANJu0wN82+t9TI9A1OP+/Pi3U+dqZeapdaf2asdvf2qfd3y/K3ac+WrcrAAAaWIFAEgTKwBAmlgBANLECgCQJlYAgDSxAgCkiRUAIE2sAABpYgUASBMrAECaWAEA0sQKAJAmVgCANLECAKSJFQAgTawAAGliBQBIEysAQNpteoBPPO7P6RH4f6y8o9f7sC7/q6u9X3/rfs9e/d3crAAAaWIFAEgTKwBAmlgBANLECgCQJlYAgDSxAgCkiRUAIE2sAABpYgUASBMrAECaWAEA0sQKAJAmVgCANLECAKSJFQAgTawAAGliBQBIEysAQNrPeZ7TM0DC4/78+Lev9/EPTsK/s/KOpqycjanndZ6pcbMCAKSJFQAgTawAAGliBQBIEysAQJpYAQDSxAoAkCZWAIA0sQIApIkVACBNrAAAaWIFAEgTKwBAmlgBANLECgCQJlYAgDSxAgCkiRUAIE2sAABpP+d5Ts+wjcf9ObLu6318/NsdZ16x8rxT+3y1dadMnckpV/v2p9jn73CzAgCkiRUAIE2sAABpYgUASBMrAECaWAEA0sQKAJAmVgCANLECAKSJFQAgTawAAGliBQBIEysAQJpYAQDSxAoAkCZWAIA0sQIApIkVACBNrAAAabephR/358e/fb2PkXVXTM28su6KHfd5R1f7Flb4jn5vx79XU3vFd7hZAQDSxAoAkCZWAIA0sQIApIkVACBNrAAAaWIFAEgTKwBAmlgBANLECgCQJlYAgDSxAgCkiRUAIE2sAABpYgUASBMrAECaWAEA0sQKAJAmVgCAtJ/zPEcWftyfI+u+3sfIuivPuzLzjuuumHq/K6be0Yodz9XVzrOZf2/H72jK1F65WQEA0sQKAJAmVgCANLECAKSJFQAgTawAAGliBQBIEysAQJpYAQDSxAoAkCZWAIA0sQIApIkVACBNrAAAaWIFAEgTKwBAmlgBANLECgCQJlYAgLSf8zynZ/iqx/05su7rfYysu2Jqr6asvKMd9+pqzzvlat/+1c7V1PPueK5WuFkBANLECgCQJlYAgDSxAgCkiRUAIE2sAABpYgUASBMrAECaWAEA0sQKAJAmVgCANLECAKSJFQAgTawAAGliBQBIEysAQJpYAQDSxAoAkCZWAIC0n/M8p2f4Y4/7c2Td1/sYWXfFjnu1MvPUO5qa2fv9zrpXc7XvaEc7fvsr3KwAAGliBQBIEysAQJpYAQDSxAoAkCZWAIA0sQIApIkVACBNrAAAaWIFAEgTKwBAmlgBANLECgCQJlYAgDSxAgCkiRUAIE2sAABpYgUASBMrAEDabWrhx/358W9f72Nk3R1nXll3ytReXc2OZ9L77dvxbOy47ood/y+4WQEA0sQKAJAmVgCANLECAKSJFQAgTawAAGliBQBIEysAQJpYAQDSxAoAkCZWAIA0sQIApIkVACBNrAAAaWIFAEgTKwBAmlgBANLECgCQJlYAgLTb9ACfeNyfH//29T5G1t1x5h3XhZqrnecdn3fHv1c77vMKNysAQJpYAQDSxAoAkCZWAIA0sQIApIkVACBNrAAAaWIFAEgTKwBAmlgBANLECgCQJlYAgDSxAgCkiRUAIE2sAABpYgUASBMrAECaWAEA0sQKAJD2c57n9AyX8Lg/R9Z9vY+RdXe08o5W9nnHdafsuM/07fgtrNjxPLtZAQDSxAoAkCZWAIA0sQIApIkVACBNrAAAaWIFAEgTKwBAmlgBANLECgCQJlYAgDSxAgCkiRUAIE2sAABpYgUASBMrAECaWAEA0sQKAJAmVgCAtNvUwo/78+Pfvt7HPzjJd0zNvLLPK3Z8RyumzvOO73dq5hVX+3u1YsczOeVq39EKNysAQJpYAQDSxAoAkCZWAIA0sQIApIkVACBNrAAAaWIFAEgTKwBAmlgBANLECgCQJlYAgDSxAgCkiRUAIE2sAABpYgUASBMrAECaWAEA0sQKAJB2mx7g2x735/QIX/V6HyPrruzzysw7vt8dZ+Y7dvyOpta92ne04/td4WYFAEgTKwBAmlgBANLECgCQJlYAgDSxAgCkiRUAIE2sAABpYgUASBMrAECaWAEA0sQKAJAmVgCANLECAKSJFQAgTawAAGliBQBIEysAQJpYAQDSfs7znJ7hjz3uz+kR/tjrfYysO7VXK89r5t+bmnnHvVrheX/P8/7dpv6XuVkBANLECgCQJlYAgDSxAgCkiRUAIE2sAABpYgUASBMrAECaWAEA0sQKAJAmVgCANLECAKSJFQAgTawAAGliBQBIEysAQJpYAQDSxAoAkCZWAIC0n/M8RxZ+3J8f//b1PrZbl+9Yeb9TnKvfu9r3u+N55u829R25WQEA0sQKAJAmVgCANLECAKSJFQAgTawAAGliBQBIEysAQJpYAQDSxAoAkCZWAIA0sQIApIkVACBNrAAAaWIFAEgTKwBAmlgBANLECgCQJlYAgLTb1MKv9zG19IjH/Tk9wldNvd+rnasVO57Jq73fqeedOhs7vt+Vvbra+13hZgUASBMrAECaWAEA0sQKAJAmVgCANLECAKSJFQAgTawAAGliBQBIEysAQJpYAQDSxAoAkCZWAIA0sQIApIkVACBNrAAAaWIFAEgTKwBAmlgBANJuUws/7s+ppT+248yv9/Hxb6eed2XdHZ93ZeYpO8684/ud+hZWTK2749/nqfe74/frZgUASBMrAECaWAEA0sQKAJAmVgCANLECAKSJFQAgTawAAGliBQBIEysAQJpYAQDSxAoAkCZWAIA0sQIApIkVACBNrAAAaWIFAEgTKwBAmlgBANJ+zvMcWfhxf37829f7+Acn+b2rzbxix+ddmdm631l3R1Pf4Iodv98VV3veFVN75WYFAEgTKwBAmlgBANLECgCQJlYAgDSxAgCkiRUAIE2sAABpYgUASBMrAECaWAEA0sQKAJAmVgCANLECAKSJFQAgTawAAGliBQBIEysAQJpYAQDSbtMDfNvj/pwe4ate7+Pj307t1cq6K897NVd7v1PP60z+3tT73fFvztXOlZsVACBNrAAAaWIFAEgTKwBAmlgBANLECgCQJlYAgDSxAgCkiRUAIE2sAABpYgUASBMrAECaWAEA0sQKAJAmVgCANLECAKSJFQAgTawAAGliBQBI+znPc2Thx/05su6K1/v4+Leet2/leVes7JWZf2/Hmafs+P3u6GrnaoWbFQAgTawAAGliBQBIEysAQJpYAQDSxAoAkCZWAIA0sQIApIkVACBNrAAAaWIFAEgTKwBAmlgBANLECgCQJlYAgDSxAgCkiRUAIE2sAABpYgUASPs5z3N6Bv5Cj/vz49++3sc/OMnvTc28su6UHd/RjnY8V1NnY8WO3/6O+7zCzQoAkCZWAIA0sQIApIkVACBNrAAAaWIFAEgTKwBAmlgBANLECgCQJlYAgDSxAgCkiRUAIE2sAABpYgUASBMrAECaWAEA0sQKAJAmVgCANLECAKTdphZ+3J9TS/NLr/cxPcI2Vs7zyj7v+B3tOLNv4TumvqMVO868IzcrAECaWAEA0sQKAJAmVgCANLECAKSJFQAgTawAAGliBQBIEysAQJpYAQDSxAoAkCZWAIA0sQIApIkVACBNrAAAaWIFAEgTKwBAmlgBANLECgCQdpse4BOv9zE9wjYe9+fIuld7RyvPO/WOVqzMPLVXV3tHO9rx78aO52rHfXazAgCkiRUAIE2sAABpYgUASBMrAECaWAEA0sQKAJAmVgCANLECAKSJFQAgTawAAGliBQBIEysAQJpYAQDSxAoAkCZWAIA0sQIApIkVACBNrAAAabfpAb7tcX9Oj/DHXu9jeoQ/NrXPU3vlXH3Hyswr72hq3R153t9zrn7PzQoAkCZWAIA0sQIApIkVACBNrAAAaWIFAEgTKwBAmlgBANLECgCQJlYAgDSxAgCkiRUAIE2sAABpYgUASBMrAECaWAEA0sQKAJAmVgCANLECAKTdpgeAitf7GFn3cX+OrDtl5Xmn3tGOVvZq6kxOzTy17tW+/RVuVgCANLECAKSJFQAgTawAAGliBQBIEysAQJpYAQDSxAoAkCZWAIA0sQIApIkVACBNrAAAaWIFAEgTKwBAmlgBANLECgCQJlYAgDSxAgCkiRUAIO02PQB/p9f7mB7hElb2+XF/jqy748z83tQ+73iuVtZdseN35GYFAEgTKwBAmlgBANLECgCQJlYAgDSxAgCkiRUAIE2sAABpYgUASBMrAECaWAEA0sQKAJAmVgCANLECAKSJFQAgTawAAGliBQBIEysAQJpYAQDSbtMDfNvrfUyPQNTj/vz4tyvn6mpncmWfd1x3R1c7kyvP61x9h5sVACBNrAAAaWIFAEgTKwBAmlgBANLECgCQJlYAgDSxAgCkiRUAIE2sAABpYgUASBMrAECaWAEA0sQKAJAmVgCANLECAKSJFQAgTawAAGliBQBIu00P8InH/Tk9An+h1/v4+Lc7nskdn9fM37Gy7tTz7rjPKzNfjZsVACBNrAAAaWIFAEgTKwBAmlgBANLECgCQJlYAgDSxAgCkiRUAIE2sAABpYgUASBMrAECaWAEA0sQKAJAmVgCANLECAKSJFQAgTawAAGliBQBI+znPc3oGAIB/y80KAJAmVgCANLECAKSJFQAgTawAAGliBQBIEysAQJpYAQDSxAoAkCZWAIA0sQIApIkVACBNrAAAaWIFAEgTKwBAmlgBANLECgCQJlYAgDSxAgCkiRUAIE2sAABpYgUASBMrAECaWAEA0sQKAJAmVgCANLECAKSJFQAgTawAAGliBQBIEysAQJpYAQDSxAoAkCZWAIA0sQIApIkVACBNrAAAaWIFAEgTKwBA2r8AoQXhimdd9K4AAAAASUVORK5CYII=" alt="QR code para pedro-sales.vercel.app">
+    <strong>Aponte a câmera</strong>
+    <small>pedro-sales.vercel.app</small>
+  </a>
+</section>
+</main>
+<div id="bar"><span></span></div>
+<div id="hint">← → para navegar · F tela cheia</div>
+<div id="ui">
+  <button id="prev" aria-label="Slide anterior">‹</button>
+  <span id="count">1 / 10</span>
+  <button id="next" aria-label="Próximo slide">›</button>
+  <button id="fs" aria-label="Tela cheia">⛶</button>
+</div>
+<script>
+(function(){
+  var slides=[].slice.call(document.querySelectorAll('.slide'));
+  var stage=document.getElementById('stage'),count=document.getElementById('count'),
+      prog=document.querySelector('#bar span'),i=0;
+
+  function show(n){
+    i=Math.max(0,Math.min(slides.length-1,n));
+    slides.forEach(function(s,k){s.classList.toggle('active',k===i)});
+    count.textContent=(i+1)+' / '+slides.length;
+    prog.style.width=((i+1)/slides.length*100)+'%';
+    if(location.hash!=='#'+(i+1))history.replaceState(null,'','#'+(i+1));
+  }
+  function fit(){
+    var s=Math.min(window.innerWidth/1280,window.innerHeight/720);
+    stage.style.transform='translate(-50%,-50%) scale('+s+')';
+  }
+  window.addEventListener('resize',fit);fit();
+
+  document.addEventListener('keydown',function(e){
+    if(['ArrowRight','ArrowDown','PageDown',' '].indexOf(e.key)>-1){e.preventDefault();show(i+1)}
+    else if(['ArrowLeft','ArrowUp','PageUp'].indexOf(e.key)>-1){e.preventDefault();show(i-1)}
+    else if(e.key==='Home'){show(0)} else if(e.key==='End'){show(slides.length-1)}
+    else if(e.key==='f'||e.key==='F'){toggleFs()}
+  });
+  document.getElementById('next').onclick=function(){show(i+1)};
+  document.getElementById('prev').onclick=function(){show(i-1)};
+  function toggleFs(){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}
+  document.getElementById('fs').onclick=toggleFs;
+
+  stage.addEventListener('click',function(e){
+    if(e.target.closest('a'))return;
+    show(e.clientX < window.innerWidth/2 ? i-1 : i+1);
+  });
+  var x0=null;
+  stage.addEventListener('touchstart',function(e){x0=e.touches[0].clientX},{passive:true});
+  stage.addEventListener('touchend',function(e){
+    if(x0===null)return;var dx=e.changedTouches[0].clientX-x0;
+    if(Math.abs(dx)>50)show(dx<0?i+1:i-1);x0=null;
+  });
+  var t;document.addEventListener('mousemove',function(){
+    document.body.classList.add('show-ui');clearTimeout(t);
+    t=setTimeout(function(){document.body.classList.remove('show-ui')},2000);
+  });
+
+  var start=parseInt((location.hash||'').slice(1),10);
+  show(isNaN(start)?0:start-1);
+})();
+</script>
+</body>
+</html>
